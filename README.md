@@ -68,4 +68,4 @@ The content is based on the supplied resume. Update the text and links in `front
 - **Interactive ATS Resume Modal**: Instant in-browser ATS-formatted resume viewer with one-click print and PDF save (`window.print()`).
 - **Interactive Project Showcase**: Filterable portfolio (`All`, `Full-Stack`, `AI & Research`, `Frontend`) with architectural highlights, tech stack tags, GitHub repositories, and interactive discussion triggers.
 - **Technical Skills Matrix**: Comprehensive categorization spanning Frontend (React 18), Backend & APIs (Node/Express), Database (MySQL), AI/ML & Innovation, Tools, and MBA-level cross-functional communication.
-- **One-Click Verified Contact & Quick Inquiries**: 1-click email and phone copying with toast notifications, direct WhatsApp chat integration, and backend MySQL-connected recruiter inquiry form.
+- **One-Click Verified Contact **: 1-click email and phone copying with toast notifications, direct WhatsApp chat integration, and backend MySQL-connected recruiter inquiry form.

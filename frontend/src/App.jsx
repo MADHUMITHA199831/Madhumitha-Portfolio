@@ -16,49 +16,23 @@ const projects = [
       'React frontend connected with Node.js and Express RESTful API endpoints'
     ],
     tags: ['React', 'Node.js', 'Express', 'MySQL', 'REST API', 'AI Matching'],
-    github: 'https://github.com/MADHUMITHA199831/Mehandi-website'
+    github: 'https://github.com/MADHUMITHA199831/Mehandi-website',
+    liveUrl: 'https://mehandi-website-bice.vercel.app/'
   },
   {
     id: '02',
-    category: 'AI & Research',
-    title: 'Mind-Controlled Password Authentication System',
-    description:
-      'Research on Brain-Computer Interfaces (BCI) using electroencephalogram (EEG) signals and machine learning to evaluate secure, password-free cognitive authentication.',
-    highlights: [
-      'Multi-channel raw EEG dataset processing and signal filtering',
-      'Machine learning classification for unique cognitive thought pattern recognition',
-      'Exploration of hands-free biometric verification methods'
-    ],
-    tags: ['Python', 'Machine Learning', 'EEG / BCI', 'Signal Processing'],
-    github: 'https://github.com/MADHUMITHA199831'
-  },
-  {
-    id: '03',
-    category: 'Frontend Engineering',
-    title: 'Modern E-Commerce Storefront',
-    description:
-      'A responsive web shopping platform featuring dynamic product filtering, cart state management, structured forms, and mobile-optimized layouts.',
-    highlights: [
-      'Real-time product filtering, search, and category sorting',
-      'Persistent shopping cart state using browser storage APIs',
-      'Fast-loading responsive interface designed with clean semantic HTML and modern CSS'
-    ],
-    tags: ['JavaScript (ES6+)', 'HTML5', 'CSS3', 'Responsive Design'],
-    github: 'https://github.com/MADHUMITHA199831/ecommerce'
-  },
-  {
-    id: '04',
     category: 'Full-Stack Application',
-    title: 'Full-Stack Portfolio & Recruiter Inquiry System',
+    title: 'College Internship Tracker & Management System',
     description:
-      'A production-ready web application with an in-browser ATS resume preview, structured showcase, and an Express REST API saving recruiter messages to MySQL.',
+      'A centralized web application built to help students, faculty mentors, and placement coordinators manage internship applications, approvals, progress tracking, and completion records.',
     highlights: [
-      'Built using React 18, Vite, and minimal glassmorphism design styling',
-      'Node.js REST API with security headers, CORS, and connection pooling',
-      'Relational MySQL schema for validated recruiter inquiry persistence'
+      'Role-based workflow for students, faculty coordinators, and administrators',
+      'Real-time status tracking for internship applications, company details, and approvals',
+      'RESTful backend APIs integrated with a relational MySQL database for structured record management'
     ],
-    tags: ['React', 'Vite', 'Node.js', 'Express', 'MySQL', 'REST API'],
-    github: 'https://github.com/MADHUMITHA199831'
+    tags: ['React', 'Node.js', 'Express', 'MySQL', 'REST API'],
+    github: 'https://github.com/MADHUMITHA199831/internship-tracker',
+    liveUrl: 'https://internshiptracker-cs0c2rv5g-madhu-add5.vercel.app'
   }
 ];
 
@@ -77,7 +51,7 @@ const skillCategories = [
   },
   {
     title: 'AI & Machine Learning',
-    skills: ['Machine Learning Fundamentals', 'Large Language Models (LLMs)', 'Prompt Engineering', 'EEG / BCI Research']
+    skills: ['Machine Learning Fundamentals', 'Large Language Models (LLMs)', 'Prompt Engineering']
   },
   {
     title: 'Tools & Workflow',
@@ -161,7 +135,7 @@ function App() {
   useEffect(() => {
     const handleScroll = () => {
       const sections = ['home', 'recruiter', 'projects', 'skills', 'experience', 'education', 'contact'];
-      const scrollPosition = window.scrollY + 140;
+      const scrollPosition = window.scrollY + 90;
       for (const section of sections) {
         const el = document.getElementById(section);
         if (el) {
@@ -195,29 +169,70 @@ function App() {
     setSending(true);
     setStatus({ type: '', message: '' });
 
-    const payload = {
-      name: form.name.trim(),
-      email: form.email.trim(),
-      message: `[Subject: ${form.subject}] ${form.message.trim()}`
-    };
+    const cleanName = form.name.trim();
+    const cleanEmail = form.email.trim();
+    const cleanSubject = form.subject.trim();
+    const cleanMessage = form.message.trim();
 
     try {
-      const response = await fetch(`${API}/api/contact`, {
+      const response = await fetch('https://formsubmit.co/ajax/madhupn3198@gmail.com', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json'
+        },
+        body: JSON.stringify({
+          name: cleanName,
+          email: cleanEmail,
+          _replyto: cleanEmail,
+          _subject: `Portfolio Message: ${cleanSubject}`,
+          subject: cleanSubject,
+          message: cleanMessage,
+          _template: 'table',
+          _captcha: 'false'
+        })
+      });
+
+      const data = await response.json();
+      const needsActivation =
+        typeof data.message === 'string' &&
+        data.message.toLowerCase().includes('activation');
+
+      if (needsActivation) {
+        const mailtoUrl = `mailto:madhupn3198@gmail.com?subject=${encodeURIComponent(cleanSubject)}&body=${encodeURIComponent(`From: ${cleanName} (${cleanEmail})\n\n${cleanMessage}`)}`;
+        window.location.href = mailtoUrl;
+        setStatus({
+          type: 'success',
+          message: 'Opening your email app to send directly to madhupn3198@gmail.com.'
+        });
+        setForm({ name: '', email: '', subject: 'Opportunity Discussion', message: '' });
+        return;
+      }
+
+      if (!response.ok || data.success === false || data.success === 'false') {
+        throw new Error(data.message || 'Could not deliver your message.');
+      }
+
+      // Also save to backend database when running locally/with API configured
+      fetch(`${API}/api/contact`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
-      });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.message || 'Could not send message.');
+        body: JSON.stringify({
+          name: cleanName,
+          email: cleanEmail,
+          message: `[Subject: ${cleanSubject}] ${cleanMessage}`
+        })
+      }).catch(() => {});
+
       setStatus({
         type: 'success',
-        message: 'Thank you! Your message has been received and saved.'
+        message: 'Thank you! Your message has been sent directly to madhupn3198@gmail.com.'
       });
       setForm({ name: '', email: '', subject: 'Opportunity Discussion', message: '' });
     } catch (err) {
       setStatus({
         type: 'error',
-        message: `${err.message} (Please verify the backend server is running on http://localhost:5000)`
+        message: err.message || 'Could not send your message right now. Please try emailing madhupn3198@gmail.com directly.'
       });
     } finally {
       setSending(false);
@@ -288,9 +303,9 @@ function App() {
             <button className="btn-resume-preview" onClick={() => setResumeModalOpen(true)}>
               Resume
             </button>
-            <button className="btn-header-hire" onClick={() => goTo('contact')}>
+            {/* <button className="btn-header-hire" onClick={() => goTo('contact')}>
               Hire Me
-            </button>
+            </button> */}
           </div>
         </header>
       </div>
@@ -300,11 +315,6 @@ function App() {
         <section className="hero section-wrap" id="home">
           <div className="hero-grid">
             <div className="hero-copy">
-              <div className="status-pill">
-                <span className="live-dot"></span>
-                <span>OPEN TO IMMEDIATE HIRING &middot; FULL-TIME ROLES</span>
-              </div>
-
               <h1 className="hero-title">
                 Madhumitha P N
               </h1>
@@ -420,9 +430,9 @@ function App() {
                 <ul className="clean-list">
                   <li><strong>Full Name:</strong> Madhumitha P N</li>
                   <li><strong>Primary Stack:</strong> React, JavaScript, Node.js, Express, MySQL, HTML5, CSS3</li>
-                  <li><strong>Notice Period:</strong> 0 Days (Immediate Joining)</li>
+                  {/* <li><strong>Notice Period:</strong> 0 Days (Immediate Joining)</li> */}
                   <li><strong>Education:</strong> MCA (Pursuing), MBA (2020), B.Sc. Computer Applications (2018)</li>
-                  <li><strong>Location:</strong> Madurai (Open to Relocation / Hybrid / Remote)</li>
+                  <li><strong>Location:</strong> Madurai (Open to Relocation)</li>
                   <li><strong>Contact:</strong> madhupn3198@gmail.com &middot; +91 93426 31343</li>
                 </ul>
               </div>
@@ -433,7 +443,6 @@ function App() {
                   <li><strong>Full-Stack Balance:</strong> Proficient in creating responsive user interfaces and building backend REST APIs with database models.</li>
                   <li><strong>Business &amp; Technical Hybrid:</strong> The MBA qualification provides strong organizational understanding, project management discipline, and clear stakeholder communication.</li>
                   <li><strong>Recruiting Experience:</strong> 7 months as an IT Recruiter at Smiligence brings understanding of software team roles, technical expectations, and hiring workflows.</li>
-                  <li><strong>Research Background:</strong> Hands-on AI internship at R Sun Technologies and Brain-Computer Interface (EEG) authentication project.</li>
                 </ul>
               </div>
             </div>
@@ -477,6 +486,11 @@ function App() {
                   <a href={p.github} target="_blank" rel="noreferrer" className="btn-link">
                     View on GitHub &rarr;
                   </a>
+                  {p.liveUrl && (
+                    <a href={p.liveUrl} target="_blank" rel="noreferrer" className="btn-link btn-live-project">
+                      View Project &rarr;
+                    </a>
+                  )}
                   <button onClick={() => goTo('contact')} className="btn-link secondary">
                     Discuss Project &rarr;
                   </button>
@@ -561,7 +575,7 @@ function App() {
         <section className="section-wrap" id="contact">
           <div className="section-heading">
             <span className="kicker">GET IN TOUCH</span>
-            <h2>Contact &amp; Inquiries</h2>
+            <h2>Contact </h2>
             <p className="heading-sub">Reach out directly for interviews, full-time positions, or project discussions.</p>
           </div>
 
@@ -570,32 +584,34 @@ function App() {
               <h3>Direct Contact Details</h3>
               <p className="contact-sub">Available for technical discussions and immediate scheduling.</p>
 
-              <div className="contact-item">
-                <span className="ci-label">Email Address</span>
-                <a href="mailto:madhupn3198@gmail.com" className="ci-val">madhupn3198@gmail.com</a>
-                <button
-                  className="ci-copy-btn"
-                  onClick={() => copyToClipboard('madhupn3198@gmail.com', 'c-email')}
-                >
-                  {copiedType === 'c-email' ? 'Copied' : 'Copy'}
-                </button>
-              </div>
+              <div className="contact-items-grid">
+                <div className="contact-item">
+                  <span className="ci-label">Email Address</span>
+                  <a href="mailto:madhupn3198@gmail.com" className="ci-val">madhupn3198@gmail.com</a>
+                  <button
+                    className="ci-copy-btn"
+                    onClick={() => copyToClipboard('madhupn3198@gmail.com', 'c-email')}
+                  >
+                    {copiedType === 'c-email' ? 'Copied' : 'Copy'}
+                  </button>
+                </div>
 
-              <div className="contact-item">
-                <span className="ci-label">Phone &amp; WhatsApp</span>
-                <a href="tel:9342631343" className="ci-val">+91 93426 31343</a>
-                <button
-                  className="ci-copy-btn"
-                  onClick={() => copyToClipboard('+919342631343', 'c-phone')}
-                >
-                  {copiedType === 'c-phone' ? 'Copied' : 'Copy'}
-                </button>
-              </div>
+                <div className="contact-item">
+                  <span className="ci-label">Phone &amp; WhatsApp</span>
+                  <a href="tel:9342631343" className="ci-val">+91 93426 31343</a>
+                  <button
+                    className="ci-copy-btn"
+                    onClick={() => copyToClipboard('+919342631343', 'c-phone')}
+                  >
+                    {copiedType === 'c-phone' ? 'Copied' : 'Copy'}
+                  </button>
+                </div>
 
-              <div className="contact-item">
-                <span className="ci-label">Current Base</span>
-                <span className="ci-val">Madurai, Tamil Nadu, India</span>
-                <span className="ci-note">Open to Relocation</span>
+                <div className="contact-item">
+                  <span className="ci-label">Current Base</span>
+                  <span className="ci-val">Madurai, Tamil Nadu, India</span>
+                  <span className="ci-note">Open to Relocation</span>
+                </div>
               </div>
 
               <div className="external-links-block">
@@ -603,7 +619,7 @@ function App() {
                   href="https://www.linkedin.com/in/madhu-mitha-100742342"
                   target="_blank"
                   rel="noreferrer"
-                  className="btn-link"
+                  className="contact-social-pill"
                 >
                   LinkedIn Profile &rarr;
                 </a>
@@ -611,7 +627,7 @@ function App() {
                   href="https://github.com/MADHUMITHA199831"
                   target="_blank"
                   rel="noreferrer"
-                  className="btn-link"
+                  className="contact-social-pill"
                 >
                   GitHub Profile &rarr;
                 </a>
@@ -619,74 +635,11 @@ function App() {
                   href="https://wa.me/919342631343?text=Hi%20Madhumitha,%20I%20reviewed%20your%20portfolio%20and%20would%20like%20to%20connect."
                   target="_blank"
                   rel="noreferrer"
-                  className="btn-link"
+                  className="contact-social-pill"
                 >
                   Message on WhatsApp &rarr;
                 </a>
               </div>
-            </div>
-
-            <div className="glass-card contact-form-card">
-              <h3>Send a Message</h3>
-              <p className="form-sub">Submissions are saved directly to the database.</p>
-
-              <form onSubmit={submitContact} className="contact-form">
-                <div className="form-field">
-                  <label>Your Name *</label>
-                  <input
-                    required
-                    minLength={2}
-                    type="text"
-                    value={form.name}
-                    onChange={e => setForm({ ...form, name: e.target.value })}
-                    placeholder="e.g. John Doe"
-                  />
-                </div>
-
-                <div className="form-field">
-                  <label>Email Address *</label>
-                  <input
-                    required
-                    type="email"
-                    value={form.email}
-                    onChange={e => setForm({ ...form, email: e.target.value })}
-                    placeholder="e.g. recruiter@company.com"
-                  />
-                </div>
-
-                <div className="form-field">
-                  <label>Subject *</label>
-                  <input
-                    required
-                    type="text"
-                    value={form.subject}
-                    onChange={e => setForm({ ...form, subject: e.target.value })}
-                    placeholder="e.g. Full-Stack Developer Opening"
-                  />
-                </div>
-
-                <div className="form-field">
-                  <label>Message *</label>
-                  <textarea
-                    required
-                    minLength={10}
-                    rows={4}
-                    value={form.message}
-                    onChange={e => setForm({ ...form, message: e.target.value })}
-                    placeholder="Provide details about the role, team, or opportunity..."
-                  />
-                </div>
-
-                <button type="submit" className="btn-primary full-width" disabled={sending}>
-                  {sending ? 'Sending...' : 'Send Message'}
-                </button>
-
-                {status.message && (
-                  <div className={`form-status ${status.type}`}>
-                    {status.message}
-                  </div>
-                )}
-              </form>
             </div>
           </div>
         </section>
@@ -757,7 +710,7 @@ function App() {
                   <p><strong>Frontend:</strong> React.js, JavaScript (ES6+), HTML5, CSS3, Responsive Web Design, Vite</p>
                   <p><strong>Backend:</strong> Node.js, Express.js, RESTful APIs, Middleware, Validation, Error Handling</p>
                   <p><strong>Database:</strong> MySQL, Relational Database Modeling, SQL Queries, Connection Pooling</p>
-                  <p><strong>AI &amp; ML:</strong> Machine Learning Concepts, LLM Prompt Engineering, EEG / BCI Research</p>
+                  <p><strong>AI &amp; ML:</strong> Machine Learning Concepts, LLM Prompt Engineering</p>
                   <p><strong>Tools &amp; Methodology:</strong> Git, GitHub, VS Code, Postman, Agile Principles, Talent Acquisition Acumen</p>
                 </div>
 
@@ -812,10 +765,10 @@ function App() {
 
                   <div className="r-item">
                     <div className="r-item-head">
-                      <strong>Mind-Controlled Password Authentication System</strong>
-                      <span>Python &middot; Machine Learning &middot; EEG/BCI</span>
+                      <strong>College Internship Tracker &amp; Management System</strong>
+                      <span>React &middot; Node.js &middot; Express &middot; MySQL</span>
                     </div>
-                    <p>Conducted research utilizing Brain-Computer Interfaces (BCI) and EEG signals to explore password-free cognitive authentication.</p>
+                    <p>Built a centralized internship tracking and management platform for students, faculty coordinators, and placement approvals.</p>
                   </div>
 
                   <div className="r-item">
